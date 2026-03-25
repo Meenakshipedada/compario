@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Compario – Smart Price Comparison</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root{
+  --primary:#4f46e5;
+  --success:#16a34a;
+  --muted:#6b7280;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  height:100%;
+  overflow:hidden;
+}
+
+body{
+  margin:0;
+  font-family:"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.app{
+  width:95%;
+  max-width:1000px;
+  height:95vh;
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+}
+
+/* HEADER */
+h1{
+  margin:0;
+  text-align:center;
+  color:var(--primary);
+  font-size:24px;
+}
+
+.subtitle{
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin:4px 0 10px;
+}
+
+/* FEATURES */
+.features{
+  display:flex;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.feature{
+  flex:1;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#fff;
+  border-radius:10px;
+  padding:14px;
+  text-align:center;
+  font-size:12px;
+  box-shadow:0 6px 12px rgba(0,0,0,.15);
+  transition:.3s;
+}
+
+.feature span{
+  display:block;
+  font-size:18px;
+  margin-bottom:6px;
+}
+
+.feature:hover{
+  transform:translateY(-4px);
+}
+
+/* FORM */
+.upload-box{
+  border:2px dashed #d1d5db;
+  border-radius:10px;
+  padding:10px;
+  text-align:center;
+  font-size:13px;
+  cursor:pointer;
+}
+
+input[type=file]{display:none}
+
+.btn{
+  width:100%;
+  margin-top:6px;
+  padding:8px;
+  border:none;
+  border-radius:8px;
+  background:var(--primary);
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* BRAND */
+.brand-box{
+  margin:6px 0;
+  background:#ecfdf5;
+  border-left:4px solid var(--success);
+  padding:8px;
+  font-size:13px;
+  border-radius:6px;
+}
+
+/* CONTENT */
+.content{
+  flex:1;
+  display:grid;
+  grid-template-columns:220px 1fr;
+  gap:14px;
+}
+
+/* LEFT */
+.left{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.preview img{
+  width:160px;
+  height:160px;
+  object-fit:contain;
+  border-radius:10px;
+  box-shadow:0 6px 12px rgba(0,0,0,.15);
+}
+
+/* RIGHT */
+.right{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+
+/* PRICE GRID — FIXED */
+.prices{
+  flex:1;
+  overflow-y:auto;
+  padding-right:6px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+  gap:14px;
+}
+
+/* CARD — FIXED */
+.card{
+  position:relative;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 6px 14px rgba(0,0,0,.1);
+  padding:12px;
+  font-size:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  min-height:210px;
+}
+
+.card strong{
+  font-size:13px;
+}
+
+.best{
+  border:2px solid var(--success);
+  background:#f0fdf4;
+}
+
+.badge{
+  position:absolute;
+  top:-6px;
+  right:-6px;
+  background:var(--success);
+  color:#fff;
+  font-size:10px;
+  padding:3px 6px;
+  border-radius:10px;
+}
+
+.price{
+  font-weight:700;
+  color:var(--success);
+  margin:4px 0;
+}
+
+/* BUY BUTTON — ALWAYS VISIBLE */
+.buy{
+  margin-top:auto;
+  padding:7px;
+  background:var(--primary);
+  color:#fff;
+  text-decoration:none;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:600;
+  text-align:center;
+}
+
+/* CHART */
+.chart-wrap{
+  height:150px;
+  margin-top:8px;
+  flex-shrink:0;
+}
+
+canvas{max-height:150px}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+<div class="app">
+
+<h1>Compario</h1>
+<p class="subtitle">Upload → Recognize → Compare → Buy</p>
+
+<div class="features">
+  <div class="feature"><span>📷</span>Image Recognition</div>
+  <div class="feature"><span>🛒</span>Multi-Store Prices</div>
+  <div class="feature"><span>💰</span>Lowest Price</div>
+  <div class="feature"><span>📊</span>Visual Compare</div>
+</div>
+
+<form method="POST" enctype="multipart/form-data">
+  <label class="upload-box">
+    Click to upload product image
+    <input type="file" name="image" required>
+  </label>
+  <button class="btn">Recognize Product</button>
+</form>
+
+{% if label %}
+<div class="brand-box">Predicted Brand: <strong>{{ label }}</strong></div>
+
+<div class="content">
+
+<div class="left">
+  <div class="preview">
+    <img src="{{ image_url }}">
+  </div>
+
+  <form method="POST">
+    <input type="hidden" name="brand" value="{{ label }}">
+    <input type="hidden" name="image_url" value="{{ image_url }}">
+    <input class="btn" style="background:#06b6d4" type="text"
+           name="model_name" placeholder="Enter model" required>
+    <button class="btn">Compare</button>
+  </form>
+</div>
+
+<div class="right">
+
+<div class="prices">
+{% for p in prices %}
+{% set best = (best_store and p.price_value == best_store.price_value) %}
+<div class="card {% if best %}best{% endif %}">
+{% if best %}<span class="badge">Lowest</span>{% endif %}
+<strong>{{ p.store }}</strong>
+<div class="price">₹{{ p.price_value }}</div>
+<div>{{ p.shipping }}</div>
+<div>{{ p.rating }} ⭐</div>
+<div><strong>Expected:</strong> {{ p.expected_delivery }}</div>
+<a class="buy" href="{{ p.link }}" target="_blank">Buy</a>
+</div>
+{% endfor %}
+</div>
+
+<div class="chart-wrap">
+  <canvas id="priceChart"></canvas>
+</div>
+
+</div>
+</div>
+
+<script>
+const labels=[{% for p in prices %}'{{ p.store }}',{% endfor %}];
+const data=[{% for p in prices %}{{ p.price_value }},{% endfor %}];
+const min=Math.min(...data);
+
+new Chart(priceChart,{
+  type:'bar',
+  data:{
+    labels,
+    datasets:[{
+      data,
+      backgroundColor:data.map(v=>v===min?
+        'rgba(22,163,74,.7)':'rgba(79,70,229,.7)'),
+      borderRadius:4
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{y:{beginAtZero:true}}
+  }
+});
+</script>
+{% endif %}
+
+</div>
+</body>
+</html>

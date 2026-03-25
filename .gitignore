@@ -1,0 +1,29 @@
+# Backend
+backend/venv/
+backend/__pycache__/
+backend/uploads/
+backend/model/*.h5
+backend/model/*.keras
+backend/*.pyc
+backend/.env
+backend/instance/
+backend/database.db
+backend/dataset/
+
+# Frontend
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/package-lock.json
+frontend/.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
